@@ -35,7 +35,7 @@ describe("renderSkillBlocks", () => {
     expect(result).not.toContain("description: A test skill.");
   });
 
-  it("renders multiple blocks in order", () => {
+  it("wraps multiple skills in a single <skill> block for TUI collapsing", () => {
     const pathA = createTempSkill("alpha", "---\nname: alpha\n---\n\n# Alpha");
     const pathB = createTempSkill("beta", "---\nname: beta\n---\n\n# Beta");
 
@@ -44,9 +44,27 @@ describe("renderSkillBlocks", () => {
       { name: "beta", filePath: pathB },
     ]);
 
+    // Must produce exactly one <skill> opening and one </skill> closing
+    const openTags = result.match(/<skill /g);
+    expect(openTags).toHaveLength(1);
+    const closeTags = result.match(/<\/skill>/g);
+    expect(closeTags).toHaveLength(1);
+
+    // Combined name in the tag
+    expect(result).toContain('name="alpha, beta"');
+
+    // Both contents present in order
     const alphaIdx = result.indexOf("# Alpha");
     const betaIdx = result.indexOf("# Beta");
     expect(alphaIdx).toBeLessThan(betaIdx);
+
+    // Must match pi's parseSkillBlock regex (anchored to ^ and $)
+    const withPrompt = result + "\n\ndo the thing";
+    const piRegex = /^<skill name="([^"]+)" location="([^"]+)">\n([\s\S]*?)\n<\/skill>(?:\n\n([\s\S]+))?$/;
+    const match = withPrompt.match(piRegex);
+    expect(match).not.toBeNull();
+    expect(match![1]).toBe("alpha, beta");
+    expect(match![4]).toBe("do the thing");
   });
 
   it("includes References relative to the skill directory", () => {

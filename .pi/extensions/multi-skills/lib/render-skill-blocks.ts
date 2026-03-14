@@ -7,7 +7,30 @@ export interface SkillRef {
 }
 
 export function renderSkillBlocks(skills: SkillRef[]): string {
-  return skills.map((skill) => renderOne(skill)).join("\n\n");
+  if (skills.length === 0) return "";
+  if (skills.length === 1) return renderOne(skills[0]!);
+
+  // Pi's TUI only collapses a single <skill> block per message.
+  // Wrap all skills in one block so they render as a collapsed unit.
+  const combinedName = skills.map((s) => s.name).join(", ");
+  const sections = skills.map((skill) => {
+    const raw = readFileSync(skill.filePath, "utf-8");
+    const body = stripFrontmatter(raw).trim();
+    const baseDir = dirname(skill.filePath);
+    return [
+      `## ${skill.name}`,
+      `References are relative to ${baseDir}.`,
+      "",
+      body,
+    ].join("\n");
+  });
+
+  // Use the first skill's path as the location attribute
+  return [
+    `<skill name="${escapeAttr(combinedName)}" location="${escapeAttr(skills[0]!.filePath)}">`,
+    sections.join("\n\n"),
+    "</skill>",
+  ].join("\n");
 }
 
 function renderOne(skill: SkillRef): string {
