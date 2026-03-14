@@ -41,8 +41,11 @@ export default function (pi: ExtensionAPI) {
 
       if (filtered.length === 0) return null;
 
+      // Preserve already-selected skills in the completion value
+      const valuePrefix = lastComma === -1 ? "" : prefix.slice(0, lastComma + 1);
+
       return filtered.map((name) => ({
-        value: name,
+        value: `${valuePrefix}${name}`,
         label: name,
       }));
     },
