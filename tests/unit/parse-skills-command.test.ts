@@ -28,7 +28,7 @@ describe("parseSkillsCommandArgs", () => {
     }
   });
 
-  it("trims whitespace from skill names", () => {
+  it("trims leading whitespace from full args before parsing", () => {
     const result = parseSkillsCommandArgs("  a,b  do work");
     expect(result.ok).toBe(true);
     if (result.ok) {
