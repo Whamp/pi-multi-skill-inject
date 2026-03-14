@@ -23,7 +23,8 @@ export function computeCompletions(
   allSkillNames: string[],
 ): Completion[] | null {
   const lastComma = prefix.lastIndexOf(",");
-  const currentToken = lastComma === -1 ? prefix : prefix.slice(lastComma + 1);
+  const rawToken = lastComma === -1 ? prefix : prefix.slice(lastComma + 1);
+  const currentToken = rawToken.trim();
 
   // Require at least 1 character before showing suggestions
   if (currentToken.length < 1) return null;
@@ -49,11 +50,13 @@ export function computeCompletions(
 
   if (filtered.length === 0) return null;
 
-  // Preserve already-selected skills in the completion value
-  const valuePrefix = lastComma === -1 ? "" : prefix.slice(0, lastComma + 1);
-
+  // Build the value that pi will use to replace the entire argument text.
+  // Re-join already-selected skills cleanly (no stray spaces) with the new name.
+  const selectedList = [...alreadySelected];
   return filtered.map((name) => ({
-    value: `${valuePrefix}${name}`,
+    value: selectedList.length > 0
+      ? selectedList.join(",") + "," + name
+      : name,
     label: name,
   }));
 }

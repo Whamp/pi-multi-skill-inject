@@ -136,6 +136,32 @@ describe("computeCompletions", () => {
     );
   });
 
+  describe("whitespace tolerance", () => {
+    it.prop([skillSubset, fc.constantFrom(" ", "  ")])(
+      "should produce clean comma-separated values regardless of whitespace around commas",
+      (selected, ws) => {
+        const remaining = SKILL_NAMES.filter((s) => !selected.includes(s));
+        if (remaining.length === 0) return;
+        const target = remaining[0]!;
+
+        // Simulate various whitespace patterns the user might produce
+        const prefix = selected.join("," + ws) + "," + ws + target.slice(0, 1);
+        const completions = computeCompletions(prefix, SKILL_NAMES);
+        if (!completions) return;
+
+        for (const c of completions) {
+          // Value must never contain spaces
+          expect(c.value).not.toContain(" ");
+          // All prior selections must still be present
+          const parts = c.value.split(",");
+          for (const s of selected) {
+            expect(parts).toContain(s);
+          }
+        }
+      },
+    );
+  });
+
   describe("single skill (no comma)", () => {
     it.prop([fc.constantFrom(...SKILL_NAMES)])(
       "should return value equal to label when no prior selection",
