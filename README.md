@@ -6,7 +6,7 @@ Inject multiple skills in a single command. Built-in `/skill:name` only handles 
 /skills brainstorming,writing-plans design a new auth system
 ```
 
-Both skills expand into `<skill>` blocks and send immediately with your prompt.
+Both skills are merged into one collapsed block, sent immediately with your prompt.
 
 ## Install
 
@@ -26,30 +26,30 @@ pi install /path/to/pi-multi-skill-inject -l
 /skills <skill1,skill2,...> <prompt>
 ```
 
-- Comma-separated skill names, no spaces in the list
+- Comma-separated skill names (whitespace around commas is tolerated)
 - Prompt is required after the skill list
 - Duplicates removed, order preserved
-- First space after the comma list separates skills from prompt
+- Unambiguous prefixes auto-resolve (`brainstorm` → `brainstorming`)
 
 ### Autocomplete
 
-Type `/skills ` then at least 1 character. A dropdown appears with matching skills. Already-selected skills (before the last comma) are excluded.
+Type `/skills ` then at least 1 character. Tab accepts the suggestion and preserves prior selections — `/skills brainstorming,soft` + Tab → `/skills brainstorming,software-engineering`. Already-selected skills are excluded from suggestions.
 
 ### Validation
 
-Unknown skills abort the command — no prompt is sent.
+Ambiguous or unknown skills abort the command — no prompt is sent.
 
 ```text
-/skills brain,writing-plans do work
+# Ambiguous prefix (matches multiple skills)
+/skills writ do work
 # Error: Unknown skills:
-#   brain (did you mean: brainstorming?)
+#   writ (did you mean: writing-plans, writing-clearly?)
 
+# No match at all
 /skills zzzzz do work
 # Error: Unknown skills:
 #   zzzzz
 ```
-
-Fuzzy suggestions appear only when matches exist.
 
 ## Development
 
