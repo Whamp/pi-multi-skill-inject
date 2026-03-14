@@ -2,9 +2,13 @@
   "name": "pi-multi-skill-inject",
   "private": true,
   "type": "module",
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "pi": {
-    "extensions": [".pi/extensions/multi-skills/index.ts"]
+    "extensions": [
+      ".pi/extensions/multi-skills/index.ts"
+    ]
   },
   "scripts": {
     "test": "vitest run",
@@ -19,9 +23,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
+    "@fast-check/vitest": "^0.3.0",
     "@mariozechner/pi-coding-agent": "*",
     "@types/node": "^24.0.0",
     "eslint": "^9.0.0",
+    "fast-check": "^4.6.0",
     "typescript": "^5.8.0",
     "typescript-eslint": "^8.57.0",
     "vitest": "^3.0.0"
