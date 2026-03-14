@@ -1,61 +1,61 @@
 # pi-multi-skill-inject
 
-A pi extension that adds `/skills <skill1,skill2,...> <prompt>` for injecting multiple skills in a single command.
+Inject multiple skills in a single command. Built-in `/skill:name` only handles one at a time — `/skills` handles many.
+
+```text
+/skills brainstorming,writing-plans design a new auth system
+```
+
+Both skills expand into `<skill>` blocks and send immediately with your prompt.
 
 ## Install
 
-Copy the `.pi/extensions/multi-skills/` directory into any project's `.pi/extensions/` folder.  
-Pi auto-discovers it on startup (or after `/reload`).
+```bash
+pi install /path/to/pi-multi-skill-inject
+```
+
+Or project-local:
+
+```bash
+pi install /path/to/pi-multi-skill-inject -l
+```
 
 ## Usage
 
 ```text
-/skills brainstorming,writing-plans design a new feature
+/skills <skill1,skill2,...> <prompt>
 ```
 
-This expands both `brainstorming` and `writing-plans` into `<skill>` blocks, appends your prompt, and sends the full payload to the model immediately.
+- Comma-separated skill names, no spaces in the list
+- Prompt is required after the skill list
+- Duplicates removed, order preserved
+- First space after the comma list separates skills from prompt
 
 ### Autocomplete
 
-Type `/skills ` then start typing a skill name. After 1 character, a dropdown appears with matching skills. Already-selected skills (before the last comma) are excluded from suggestions.
+Type `/skills ` then at least 1 character. A dropdown appears with matching skills. Already-selected skills (before the last comma) are excluded.
 
 ### Validation
 
-- **Unknown skills abort the command.** No prompt is sent.
-- If a typo has fuzzy matches among loaded skills, they are shown as suggestions.
-- If no matches exist, only the unknown name is shown (no suggestion noise).
-
-### Rules
-
-- Comma-separated skill names (no spaces in the list)
-- Prompt is required after the skill list
-- Duplicates are removed (order preserved)
-- First space after the comma list separates skills from prompt
-
-## Examples
+Unknown skills abort the command — no prompt is sent.
 
 ```text
-# Two skills
-/skills brainstorming,writing-plans plan a new auth system
-
-# Single skill (works too)
-/skills software-engineering review this codebase
-
-# Typo — aborts with suggestion
 /skills brain,writing-plans do work
-#=> Error: Unknown skills:
-#=>   brain (did you mean: brainstorming?)
+# Error: Unknown skills:
+#   brain (did you mean: brainstorming?)
 
-# Total nonsense — aborts without suggestion
 /skills zzzzz do work
-#=> Error: Unknown skills:
-#=>   zzzzz
+# Error: Unknown skills:
+#   zzzzz
 ```
+
+Fuzzy suggestions appear only when matches exist.
 
 ## Development
 
 ```bash
 pnpm install
-pnpm run check    # lint + typecheck + test
-pnpm run test     # vitest only
+pnpm run check      # lint + typecheck + unit tests
+pnpm run test       # unit tests only
+pnpm run test:e2e   # TUI tests via tmux (requires pi + tmux)
 ```

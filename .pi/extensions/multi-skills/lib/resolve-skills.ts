@@ -23,23 +23,29 @@ export function resolveRequestedSkills(
   const unknown: UnknownSkill[] = [];
 
   for (const name of requested) {
+    // Exact match
     const found = byName.get(name);
     if (found) {
       resolved.push(found);
       continue;
     }
 
-    const suggestions = allSkills
-      .map((s) => s.name)
-      .filter(
-        (candidate) =>
-          candidate.includes(name) ||
-          name.includes(candidate) ||
-          candidate.startsWith(name),
-      )
-      .slice(0, 3);
+    // Fuzzy candidates: input is a prefix or substring of the candidate name
+    const candidates = allSkills.filter(
+      (s) =>
+        s.name.includes(name) || s.name.startsWith(name),
+    );
 
-    unknown.push({ name, suggestions });
+    // Unambiguous match — auto-resolve
+    if (candidates.length === 1) {
+      resolved.push(candidates[0]!);
+      continue;
+    }
+
+    unknown.push({
+      name,
+      suggestions: candidates.map((s) => s.name).slice(0, 3),
+    });
   }
 
   return { resolved, unknown };

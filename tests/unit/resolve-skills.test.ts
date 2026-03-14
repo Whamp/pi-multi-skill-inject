@@ -15,12 +15,16 @@ describe("resolveRequestedSkills", () => {
     expect(r.resolved.map((s) => s.name)).toEqual(["writing-plans", "brainstorming"]);
   });
 
-  it("returns unknown entry with fuzzy suggestions when partial match exists", () => {
+  it("auto-resolves when exactly one fuzzy match exists", () => {
+    const r = resolveRequestedSkills(["brainstorm"], allSkills);
+    expect(r.unknown).toEqual([]);
+    expect(r.resolved.map((s) => s.name)).toEqual(["brainstorming"]);
+  });
+
+  it("auto-resolves unambiguous substring match", () => {
     const r = resolveRequestedSkills(["soft"], allSkills);
-    expect(r.unknown).toHaveLength(1);
-    expect(r.unknown[0]!.name).toBe("soft");
-    expect(r.unknown[0]!.suggestions.length).toBeGreaterThan(0);
-    expect(r.unknown[0]!.suggestions).toContain("software-engineering");
+    expect(r.unknown).toEqual([]);
+    expect(r.resolved.map((s) => s.name)).toEqual(["software-engineering"]);
   });
 
   it("returns empty suggestions array when no fuzzy match exists", () => {

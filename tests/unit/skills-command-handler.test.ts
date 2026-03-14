@@ -70,21 +70,37 @@ describe("skills command pipeline", () => {
     expect(sendUserMessage).not.toHaveBeenCalled();
   });
 
-  it("error message includes suggestions only when matches exist", () => {
+  it("auto-resolves unambiguous prefix and rejects unknown with no matches", () => {
     const parsed = parseSkillsCommandArgs("brain,zzzzz do work");
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
 
-    const { unknown } = resolveRequestedSkills(parsed.value.skills, catalog);
+    const { resolved, unknown } = resolveRequestedSkills(parsed.value.skills, catalog);
 
-    // "brain" should have suggestions (matches "brainstorming")
-    const brainUnknown = unknown.find((u) => u.name === "brain");
-    expect(brainUnknown).toBeDefined();
-    expect(brainUnknown!.suggestions.length).toBeGreaterThan(0);
+    // "brain" auto-resolves to "brainstorming" (only one candidate)
+    expect(resolved.map((s) => s.name)).toContain("brainstorming");
 
-    // "zzzzz" should have no suggestions
-    const zzzUnknown = unknown.find((u) => u.name === "zzzzz");
-    expect(zzzUnknown).toBeDefined();
-    expect(zzzUnknown!.suggestions).toEqual([]);
+    // "zzzzz" should be unknown with no suggestions
+    expect(unknown).toHaveLength(1);
+    expect(unknown[0]!.name).toBe("zzzzz");
+    expect(unknown[0]!.suggestions).toEqual([]);
+  });
+
+  it("shows suggestions when prefix matches multiple skills", () => {
+    const parsed = parseSkillsCommandArgs("writ do work");
+    expect(parsed.ok).toBe(true);
+    if (!parsed.ok) return;
+
+    // Add a second "writ*" skill to create ambiguity
+    const extendedCatalog = [
+      ...catalog,
+      { name: "writing-clearly", filePath: "/fake/path", description: "Write clearly" },
+    ];
+
+    const { resolved, unknown } = resolveRequestedSkills(parsed.value.skills, extendedCatalog);
+    expect(resolved).toHaveLength(0);
+    expect(unknown).toHaveLength(1);
+    expect(unknown[0]!.suggestions).toContain("writing-plans");
+    expect(unknown[0]!.suggestions).toContain("writing-clearly");
   });
 });
