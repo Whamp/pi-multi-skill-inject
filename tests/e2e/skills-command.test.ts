@@ -101,4 +101,22 @@ describe("/skills command e2e", () => {
     const text = lines.join("\n");
     expect(text).toContain("Injected 2 skills: fake-alpha, fake-beta");
   });
+
+  it("renders multi-skill injection as a single collapsed [skill] block", () => {
+    harness.sendKeys("/skills fake-alpha,fake-beta test rendering", "Enter");
+
+    // Wait for the collapsed skill block to appear
+    const lines = harness.waitFor(/\[skill\]/, 8_000);
+    const text = lines.join("\n");
+
+    // Should show collapsed format with combined name
+    expect(text).toMatch(/\[skill\].*fake-alpha, fake-beta/);
+
+    // Should NOT show raw <skill> XML tags
+    expect(text).not.toContain("<skill ");
+    expect(text).not.toContain("</skill>");
+
+    // User prompt should render separately
+    expect(text).toContain("test rendering");
+  });
 });
