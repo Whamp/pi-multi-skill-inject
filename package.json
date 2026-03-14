@@ -2,6 +2,10 @@
   "name": "pi-multi-skill-inject",
   "private": true,
   "type": "module",
+  "keywords": ["pi-package"],
+  "pi": {
+    "extensions": [".pi/extensions/multi-skills/index.ts"]
+  },
   "scripts": {
     "test": "vitest run",
     "test:e2e": "vitest run --config vitest.config.e2e.ts",
@@ -9,6 +13,9 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "check": "pnpm run lint && pnpm run typecheck && pnpm run test"
+  },
+  "peerDependencies": {
+    "@mariozechner/pi-coding-agent": "*"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.4",
